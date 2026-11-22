@@ -15,6 +15,9 @@
 
   programs.zen-browser = {
     enable = true;
+
+    policies.ExtensionSettings."vpn@proton.ch".private_browsing = true;
+
     profiles.default = {
       isDefault = true;
 
@@ -31,6 +34,18 @@
         "gfx.webrender.all" = true;
         "media.ffmpeg.vaapi.enabled" = true;
         "media.hardware-video-decoding.force-enabled" = true;
+      };
+
+      search = {
+        force = true;
+        engines.claude-incognito = {
+          name = "Claude (Incognito)";
+          urls = [
+            { template = "https://claude.ai/new?incognito&q={searchTerms}"; }
+          ];
+          icon = "https://claude.ai/favicon.ico";
+          definedAliases = [ "@cai" ];
+        };
       };
 
       containersForce = true;
@@ -204,7 +219,7 @@
                   }
                   {
                     name = "NixOS Wiki";
-                    url = "https://nixos.wiki/";
+                    url = "https://wiki.nixos.org/";
                     keyword = "nw";
                   }
                   {
@@ -257,7 +272,7 @@
                   }
                   {
                     name = "Proxmox";
-                    url = "https://proxmox.noex.dev/";
+                    url = "https://pve.noex.dev/";
                     keyword = "pnd";
                   }
                   {
