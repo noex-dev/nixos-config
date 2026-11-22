@@ -1,7 +1,9 @@
-{ pkgs, lib, ... }:
+{ pkgs, ... }:
 
 let
   printerIp = "10.40.0.15";
+  printerName = "HP_Envy_6000";
+  printerUri = "ipp://${printerIp}/ipp/print";
   scanDevice = "airscan:e0:HP ENVY 6000";
 
   airscanConf = pkgs.writeText "airscan.conf" ''
@@ -48,18 +50,30 @@ let
 in
 {
   services.printing.enable = true;
-  systemd.services.cups.postStart = lib.mkBefore "set +e";
 
-  hardware.printers = {
-    ensurePrinters = [
-      {
-        name = "HP_Envy_6000";
-        description = "HP ENVY 6000";
-        deviceUri = "ipp://${printerIp}/ipp/print";
-        model = "everywhere";
-      }
+  systemd.services.ensure-printer-hp-envy = {
+    description = "Ensure CUPS queue ${printerName}";
+    wantedBy = [ "multi-user.target" ];
+    requires = [ "cups.service" ];
+    after = [
+      "cups.service"
+      "network-online.target"
     ];
-    ensureDefaultPrinter = "HP_Envy_6000";
+    wants = [ "network-online.target" ];
+    partOf = [ "cups.service" ];
+    path = [ pkgs.cups ];
+    serviceConfig.Type = "simple";
+    script = ''
+      until lpstat -v ${printerName} 2>/dev/null | grep -qF '${printerUri}'; do
+        if lpadmin -p ${printerName} -D 'HP ENVY 6000' -E -m everywhere -v '${printerUri}'; then
+          echo "Created queue ${printerName}."
+        else
+          echo "Printer not reachable, retrying in 60s."
+          sleep 60
+        fi
+      done
+      lpadmin -d ${printerName}
+    '';
   };
 
   services.avahi = {

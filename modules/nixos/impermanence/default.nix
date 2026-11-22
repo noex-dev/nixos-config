@@ -20,9 +20,6 @@
       "/etc/ssh"
       "/var/lib/fprint"
 
-      # Printing
-      "/var/lib/cups"
-
       # Virtualization
       "/var/lib/docker"
       "/var/lib/libvirt"
