@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
 
 {
   programs.git = {
@@ -99,13 +104,15 @@
     claude-code
     (callPackage ../../../pkgs/claude-desktop/package.nix { })
     feishin
-    anytype
+    (import inputs.nixpkgs-anytype {
+      inherit (pkgs.stdenv.hostPlatform) system;
+      config.allowUnfree = true;
+    }).anytype
 
     # for school
     qtcreator
 
     bitwig-studio
-    guitarix
   ];
 
   programs.kitty = {
